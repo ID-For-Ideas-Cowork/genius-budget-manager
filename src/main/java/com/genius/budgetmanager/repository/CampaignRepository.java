@@ -8,12 +8,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class CampaignRepository {
 
     private final List<Campaign> campaigns = new ArrayList<>();
     private final List<Expense> expenses = new ArrayList<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final Map<Long, Campaign> storage = new ConcurrentHashMap<>();
     private long nextExpenseId = 11;
 
     public CampaignRepository() {
@@ -33,6 +38,10 @@ public class CampaignRepository {
                 200000.0, 195600.0, "ARS", "2026-03-01", "2026-03-31"));
         campaigns.add(new Campaign(6L, "Branding Digital Q2 2026", "TechStore", "branding", "draft",
                 50000.0, 0.0, "ARS", "2026-04-01", "2026-06-30"));
+        campaigns.add(new Campaign(7L, "Branding Digital Q1 2027", "ModaLatam", "branding", "active",
+                50000.0, 0.0, "ARS", "2027-01-01", "2027-03-30"));
+        campaigns.add(new Campaign(8L, "Social Ads Q1 2027", "ModaLatam", "social_ads", "active",
+                50000.0, 0.0, "ARS", "2027-01-01", "2027-03-30"));
 
         expenses.add(new Expense(1L, 1L, "Meta Ads - Black Friday", 85000.0, "ads_spend", "2025-11-05"));
         expenses.add(new Expense(2L, 1L, "Diseno de piezas graficas", 38200.0, "creative", "2025-11-03"));
@@ -44,6 +53,9 @@ public class CampaignRepository {
         expenses.add(new Expense(8L, 3L, "TikTok Ads Febrero", 21000.0, "ads_spend", "2026-02-15"));
         expenses.add(new Expense(9L, 4L, "Honorarios influencers", 40000.0, "agency_fee", "2025-12-10"));
         expenses.add(new Expense(10L, 4L, "Produccion de contenido", 5000.0, "creative", "2025-12-15"));
+        expenses.add(new Expense(11L, 7L, "Produccion de contenido", 15000.0, "creative", "2026-12-15"));
+        expenses.add(new Expense(12L, 8L, "Produccion de contenido", 25000.0, "creative", "2026-12-15"));
+
     }
 
     public List<Campaign> findAll() {
@@ -64,5 +76,24 @@ public class CampaignRepository {
         expense.setId(nextExpenseId++);
         expenses.add(expense);
         return expense;
+    }
+
+    public Campaign save(Campaign campaign) {
+        Long id = (campaign.getId() != null) ? campaign.getId() : idGenerator.getAndIncrement();
+
+        Campaign saved = new Campaign(
+            id,
+            campaign.getName(),
+            campaign.getClient(),
+            campaign.getType(),
+            campaign.getStatus(),
+            campaign.getBudget(),
+            campaign.getSpent(),
+            campaign.getCurrency(),
+            campaign.getStartDate(),
+            campaign.getEndDate()
+        );
+        storage.put(id, saved);
+        return saved;
     }
 }
